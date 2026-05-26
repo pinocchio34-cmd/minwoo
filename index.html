@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>슬기로운 대학생활 체크리스트 - 김민우 학우님</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind config for custom Yonsei Blue color -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        yonsei: {
+                            light: '#1e5ca8',
+                            DEFAULT: '#003876', // 연세대학교 시그니처 블루
+                            dark: '#002247',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts (Pretendard-like Sans-serif) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Tap Target Area styling for KakaoTalk in-app */
+        .active-tab-glow {
+            box-shadow: 0 0 12px rgba(30, 92, 168, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased">
+
+    <!-- KAKAOTALK & CLOUD STATUS BANNER -->
+    <div id="kakaotalk-banner" class="bg-blue-50 border-b border-blue-100 px-4 py-2.5 text-xs text-blue-950 flex justify-between items-center gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="flex h-2 w-2 relative" id="sync-ping-indicator">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-slate-500" id="sync-dot"></span>
+            </span>
+            <p id="cloud-status-text">
+                <strong>로컬 저장소 모드:</strong> 작성한 내용이 민우님 폰에만 저장됩니다. 
+                오른쪽 버튼을 눌러 실시간 공유 링크를 만들어보세요!
+            </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="cloud-action-btn" onclick="toggleCloudShare()" class="bg-yonsei hover:bg-yonsei-light text-white font-bold px-2.5 py-1 rounded-md text-[10px] transition flex items-center gap-1">
+                <i data-lucide="cloud-lightning" class="w-3 h-3"></i>
+                <span>실시간 공유방 만들기</span>
+            </button>
+            <button onclick="document.getElementById('kakaotalk-banner').remove()" class="text-blue-700 hover:text-blue-950 p-1">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- TOP HEADER / PROFILE -->
+    <header class="bg-gradient-to-r from-yonsei-dark via-yonsei to-yonsei-light text-white shadow-xl relative overflow-hidden">
+        <!-- Background subtle geometric circle decoration -->
+        <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
+
+        <div class="max-w-5xl mx-auto px-4 py-5 md:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- User Profile Info -->
+                <div class="flex items-center gap-3.5">
+                    <div class="bg-white text-yonsei p-2.5 rounded-2xl shadow-md flex items-center justify-center shrink-0">
+                        <i data-lucide="graduation-cap" class="w-7 h-7 md:w-10 md:h-10"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="bg-blue-200/30 text-blue-100 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-full border border-blue-300/20">신입생 (1학년)</span>
+                            <span class="bg-yellow-400/20 text-yellow-200 text-[10px] md:text-xs font-semibold px-2 py-0.5 rounded-full border border-yellow-400/20">송도 국제캠퍼스 RC</span>
+                            <span id="header-sync-badge" class="bg-slate-500/20 text-slate-300 text-[10px] font-medium px-2 py-0.5 rounded-full border border-slate-400/20">로컬 저장</span>
+                        </div>
+                        <h1 class="text-xl md:text-3xl font-extrabold tracking-tight mt-1">
+                            <span class="text-yellow-300">김민우</span> 학우의 슬기로운 대학생활
+                        </h1>
+                        <p class="text-xs md:text-sm text-blue-100 mt-0.5 flex items-center gap-1">
+                            <i data-lucide="school" class="w-3.5 h-3.5"></i>
+                            연세대학교 공과대학 시스템반도체공학과
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Motivation & App Stats -->
+                <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15 md:max-w-xs w-full shadow-inner">
+                    <div class="flex justify-between text-xs text-blue-100 mb-1">
+                        <span class="font-medium">주간 총 목표 달성률</span>
+                        <span id="total-progress-text" class="font-bold text-yellow-300">0%</span>
+                    </div>
+                    <!-- Combined Progress Bar -->
+                    <div class="w-full bg-white/20 rounded-full h-2 overflow-hidden mb-2">
+                        <div id="total-progress-bar" class="bg-yellow-300 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-blue-200/90 italic">
+                        <span>"오늘의 루틴이 반도체 미래를 바꿉니다!"</span>
+                        <button onclick="openBackupModal()" class="text-yellow-300 hover:underline font-bold flex items-center gap-0.5">
+                            <i data-lucide="save" class="w-3 h-3"></i> 백업/복원
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-5xl mx-auto w-full px-4 py-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
+        
+        <!-- LEFT COLUMN: DAY NAVIGATION -->
+        <div class="lg:col-span-1 flex flex-col gap-4">
+            <!-- Day Select Section -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="calendar" class="text-yonsei w-4 h-4"></i>
+                        요일 선택
+                    </h2>
+                    <span class="text-[11px] text-slate-400">옆으로 슬라이드 해보세요</span>
+                </div>
+                <!-- Horizontal scrolling on mobile, stack on desktop -->
+                <div class="flex lg:flex-col overflow-x-auto lg:overflow-x-visible gap-2 pb-2 lg:pb-0 scrollbar-none" id="day-tabs-container">
+                    <!-- Dynamic Generation of tabs via JS -->
+                </div>
+            </div>
+
+            <!-- WEEKLY STATUS OVERVIEW -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="text-yonsei w-4 h-4"></i>
+                    요일별 실시간 달성률
+                </h3>
+                <div class="space-y-2.5" id="weekly-overview-list">
+                    <!-- Progress bars for each day will go here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MIDDLE COLUMN: TODAY'S CHECKLIST -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+            <!-- Checklist Card -->
+            <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-100 flex-grow flex flex-col">
+                <!-- Checklist Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 id="current-day-title" class="text-xl md:text-2xl font-extrabold text-yonsei">월요일</h2>
+                            <span id="current-day-badge" class="bg-blue-50 text-yonsei text-xs font-semibold px-2.5 py-0.5 rounded-lg border border-blue-100">학업 몰입일</span>
+                        </div>
+                        <p id="current-day-desc" class="text-xs text-slate-500 mt-1">한 주를 설계하고 전공 기초 핵심 개념을 다지는 날입니다.</p>
+                    </div>
+                    <!-- Day stats and share button -->
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <div class="bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 flex items-center gap-2">
+                            <span class="text-[11px] text-slate-500 font-semibold">오늘 완성도:</span>
+                            <span id="day-progress-percentage" class="text-sm font-black text-yonsei">0%</span>
+                        </div>
+                        <button onclick="copyTodaySummary()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 p-2 rounded-xl flex items-center justify-center transition" title="카카오톡 대화방에 결과 전송">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Tasks List -->
+                <div id="todo-items-list" class="space-y-2.5 flex-grow overflow-y-auto max-h-[360px] pr-1">
+                    <!-- Items inserted via JS -->
+                </div>
+
+                <!-- Completed Tasks Separator & List -->
+                <div id="completed-section" class="mt-4 border-t border-dashed border-slate-200 pt-4 hidden">
+                    <button id="toggle-completed-btn" class="flex items-center gap-1.5 text-xs text-slate-500 font-semibold mb-2 hover:text-slate-700 transition">
+                        <i data-lucide="chevron-down" id="toggle-icon" class="w-4 h-4 transition-transform duration-200"></i>
+                        완료된 항목 (<span id="completed-count">0</span>)
+                    </button>
+                    <div id="completed-items-list" class="space-y-2 opacity-65">
+                        <!-- Checked items go here -->
+                    </div>
+                </div>
+
+                <!-- Add New Task Input -->
+                <form id="add-task-form" class="mt-6 flex gap-2">
+                    <input type="text" id="new-task-input" required placeholder="새로운 맞춤 할 일을 계획해 보세요!" 
+                        class="flex-grow px-4 py-3 bg-slate-50 hover:bg-slate-100/50 focus:bg-white border border-slate-200 focus:border-yonsei rounded-xl outline-none text-sm transition placeholder:text-slate-400">
+                    <button type="submit" class="bg-yonsei hover:bg-yonsei-light text-white px-4 py-3 rounded-xl font-bold text-sm flex items-center gap-1.5 transition shadow-sm shrink-0 active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        추가
+                    </button>
+                </form>
+            </div>
+
+            <!-- FRESHMAN ESSENTIAL TIPS -->
+            <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="bg-yonsei text-white p-1 rounded-lg">
+                        <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-yonsei-dark">연세대 시반공(System Semiconductor) 새내기 꿀팁</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
+                    <div class="bg-white p-3 rounded-xl border border-blue-100/60 shadow-xs">
+                        <span class="font-bold text-yonsei text-[11px] block mb-1">🔥 RC 포인트 챙기기 (송도 필수!)</span>
+                        첫 1년은 송도 국제캠퍼스 기숙사 생활을 하며 RC 커뮤니티 활동을 필수로 이수해야 합니다. 미리 일정을 체크해 두세요!
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-blue-100/60 shadow-xs">
+                        <span class="font-bold text-yonsei text-[11px] block mb-1">🔬 전공수업(미적분/일반물리) 팁</span>
+                        시반공 학우들은 하드웨어와 수학/물리 기초가 강해야 합니다. 1학년 때 배우는 기초 학문을 탄탄히 닦는 것이 큰 자산이 됩니다.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-6 mt-8 border-t border-slate-800 text-xs">
+        <div class="max-w-5xl mx-auto px-4 text-center space-y-2">
+            <p class="font-semibold text-slate-300">연세대학교 시스템반도체공학과 김민우 학우를 위한 특별 맞춤 앱</p>
+            <p>Designed for Smart College Life &copy; 2026 Yonsei System Semiconductor</p>
+            <div class="flex justify-center gap-4 text-[11px] text-slate-500">
+                <button onclick="openBackupModal()" class="hover:text-white flex items-center gap-1 transition"><i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> 수동 백업 및 복원</button>
+                <span>|</span>
+                <button onclick="triggerResetWithModal()" class="hover:text-white flex items-center gap-1 transition"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 전체 데이터 초기화</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= CUSTOM INTERACTIVE MODALS (No-Alert, No-Confirm) ================= -->
+
+    <!-- 1. Congratulation Toast Modal (When Day Completed) -->
+    <div id="congratulations-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-6 text-center max-w-sm w-full shadow-2xl border border-slate-100 transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="text-5xl mb-3 animate-bounce">🏆</div>
+            <h3 class="text-xl font-bold text-yonsei mb-1.5">오늘 할 일 100% 완료!</h3>
+            <p class="text-xs md:text-sm text-slate-600 mb-4">민우 학우님, 오늘 하루도 진정한 공학도답게 멋지게 해내셨네요! 이 성취가 내일의 힘이 됩니다.</p>
+            <button onclick="closeCongratulationModal()" class="w-full bg-yonsei hover:bg-yonsei-light text-white font-bold py-3 rounded-xl transition text-sm">
+                기분 좋게 계속하기
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. Custom Confirmation Modal (Replacing window.confirm) -->
+    <div id="custom-confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl p-5 text-center max-w-sm w-full shadow-2xl border border-slate-100">
+            <div class="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">정말 진행하시겠습니까?</h3>
+            <p id="confirm-message" class="text-xs text-slate-500 mb-4">이 작업은 취소할 수 없습니다.</p>
+            <div class="flex gap-2">
+                <button id="confirm-cancel-btn" onclick="closeConfirmModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl text-xs transition">
+                    취소
+                </button>
+                <button id="confirm-action-btn" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-xl text-xs transition">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Custom Alert / Notice Modal (Replacing window.alert) -->
+    <div id="custom-alert-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl p-5 text-center max-w-sm w-full shadow-2xl border border-slate-100">
+            <div id="alert-icon-wrapper" class="w-12 h-12 bg-blue-50 text-yonsei rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="info" id="alert-icon" class="w-6 h-6"></i>
+            </div>
+            <h3 id="alert-title" class="text-base font-bold text-slate-900 mb-1">알림</h3>
+            <p id="alert-message" class="text-xs text-slate-500 mb-4">내용이 표시됩니다.</p>
+            <button onclick="closeAlertModal()" class="w-full bg-yonsei hover:bg-yonsei-light text-white font-bold py-2.5 rounded-xl text-xs transition">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. Backup & Restore Modal -->
+    <div id="backup-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl p-5 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-yonsei flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    데이터 수동 백업 및 복원
+                </h3>
+                <button onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                현재 체크리스트 상태를 암호화된 백업 코드로 보관할 수 있습니다. 
+                기기 세션이 날아가는 것에 대비해 백업 코드를 복사해서 카카오톡 <strong>'나와의 채팅방'</strong>에 저장해 두세요!
+            </p>
+
+            <!-- EXPORT PORTION -->
+            <div class="space-y-1.5">
+                <label class="text-[11px] font-bold text-slate-700 block">내 백업 코드 (현재 상태)</label>
+                <div class="flex gap-1.5">
+                    <input type="text" id="export-code-input" readonly class="flex-grow bg-slate-50 border border-slate-200 text-[11px] p-2.5 rounded-xl font-mono focus:outline-none overflow-x-auto select-all">
+                    <button onclick="copyBackupCode()" class="bg-yonsei hover:bg-yonsei-light text-white font-bold px-3 py-2.5 rounded-xl text-xs flex items-center gap-1 shrink-0 transition">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> 복사
+                    </button>
+                </div>
+            </div>
+
+            <!-- IMPORT PORTION -->
+            <div class="space-y-1.5 border-t border-slate-100 pt-3">
+                <label class="text-[11px] font-bold text-slate-700 block">백업 코드로 복원하기</label>
+                <div class="flex gap-1.5">
+                    <input type="text" id="import-code-input" placeholder="보관했던 백업 코드를 붙여넣어 주세요." class="flex-grow bg-slate-50 border border-slate-200 text-[11px] p-2.5 rounded-xl font-mono focus:outline-none">
+                    <button onclick="importBackupCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2.5 rounded-xl text-xs flex items-center gap-1 shrink-0 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 복원
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= JAVASCRIPT LOGIC (Firebase Live Synchronization Module) ================= -->
+    <script type="module">
+        // Import Firebase SDKs seamlessly from standard CDN
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initial App Data Configuration
+        const defaultAppData = {
+            "월": {
+                name: "월요일",
+                badge: "학업 몰입일",
+                desc: "주말 휴식을 마치고 정체성을 공학도로 리셋하여 전공 기초 공부를 파고드는 날",
+                tasks: [
+                    { id: "mon-1", text: "기초 미적분학 및 일반물리학 수업 필기 정리하기", completed: false },
+                    { id: "mon-2", text: "반도체 테크 뉴스 (IT/테크 칼럼 등) 한 편 읽고 트렌드 파악", completed: false },
+                    { id: "mon-3", text: "공학관 학식(또는 송도 기숙사 식당)에서 든든하게 점심 식사", completed: false },
+                    { id: "mon-4", text: "매주 주간 퀴즈/과제 일정 캘린더에 동기화해두기", completed: false }
+                ]
+            },
+            "화": {
+                name: "화요일",
+                badge: "네트워크 형성",
+                desc: "학과 동기들, 선후배들과 교류하고 전공 실험 및 팀 프로젝트 대비",
+                tasks: [
+                    { id: "tue-1", text: "시스템반도체 전공 동기들과 커피 브레이크 및 고민 나누기", completed: false },
+                    { id: "tue-2", text: "기초 프로그래밍(C/Python) 과제 미리 켜보고 코드 설계하기", completed: false },
+                    { id: "tue-3", text: "동아리 또는 학과 소모임 활동(혹은 친목 활동) 참여", completed: false },
+                    { id: "tue-4", text: "기숙사 방 환기 및 간단한 정리정돈 수행", completed: false }
+                ]
+            },
+            "수": {
+                name: "수요일",
+                badge: "RC 라이프 만끽",
+                desc: "송도 국제캠퍼스만의 특권인 RC 프로그램에 적극적으로 참여하고 탐색하는 날",
+                tasks: [
+                    { id: "wed-1", text: "신청한 RC(Residential College) 특별 세미나/활동 참석 및 인증", completed: false },
+                    { id: "wed-2", text: "언더우드 기념도서관(인도)에서 우아하게 전공 과제 및 자율 공부", completed: false },
+                    { id: "wed-3", text: "송도 캠퍼스 런닝 및 가벼운 저녁 야외 운동", completed: false },
+                    { id: "wed-4", text: "기숙사 룸메이트와 맛있는 야식 먹으며 담소 나누기", completed: false }
+                ]
+            },
+            "목": {
+                name: "목요일",
+                badge: "중간 점검 & 심화",
+                desc: "다가오는 주말 전, 학업 구멍을 메우고 설계 및 실험 보고서를 미리 준비하는 날",
+                tasks: [
+                    { id: "thu-1", text: "공학수학 / 프로그래밍 과제 최종 완성 및 제출 준비", completed: false },
+                    { id: "thu-2", text: "이해 안 가던 부분 교수님 오피스 아워 혹은 과대표/조교에게 질문하기", completed: false },
+                    { id: "thu-3", text: "송도 트리플스트리트(트플) 맛집에서 동기들과 저녁 회식", completed: false },
+                    { id: "thu-4", text: "방학 인턴십 혹은 기업 장학생 지원 자격 요건 틈틈이 훑어보기", completed: false }
+                ]
+            },
+            "금": {
+                name: "금요일",
+                badge: "신촌 나들이 & 해방",
+                desc: "송도를 벗어나 신촌 본캠퍼스 감성을 즐기거나 한 주의 성취감을 만끽하는 날",
+                tasks: [
+                    { id: "fri-1", text: "금주 학업 과제 100% 제출 여부 크로스 체크", completed: false },
+                    { id: "fri-2", text: "신촌 캠퍼스 셔틀버스 예약 확인 및 이동 준비", completed: false },
+                    { id: "fri-3", text: "신촌 동기들과 독수리 약다방 혹은 유명 맛집에서 해방감 느끼기", completed: false },
+                    { id: "fri-4", text: "주말 동안 귀가(집으로 이동) 준비 및 개인 짐 챙기기", completed: false }
+                ]
+            },
+            "토": {
+                name: "토요일",
+                badge: "진정한 휴식 & 웰니스",
+                desc: "한 주 동안 소모한 체력을 온전히 비우고 충전하며 소확행을 누리는 날",
+                tasks: [
+                    { id: "sat-1", text: "원하는 만큼 충분히 늦잠 자고 알람 없이 일어나기", completed: false },
+                    { id: "sat-2", text: "공부 생각 완전히 접고 힐링되는 취미(게임, 유튜브, 영화) 즐기기", completed: false },
+                    { id: "sat-3", text: "영어 회화 어플이나 독서 등 아주 가벼운 자기계발 30분", completed: false },
+                    { id: "sat-4", text: "나를 위한 건강하고 맛있는 특식 챙겨 먹기", completed: false }
+                ]
+            },
+            "일": {
+                name: "일요일",
+                badge: "루틴 재정비",
+                desc: "차분하게 한 주를 마무리하고 다음 주의 성공적인 학업을 위해 준비하는 시간",
+                tasks: [
+                    { id: "sun-1", text: "밀린 기숙사 빨래 및 침구류 정리정돈", completed: false },
+                    { id: "sun-2", text: "다음 주 강의 계획서 및 강의 자료 미리 다운로드 받아놓기", completed: false },
+                    { id: "sun-3", text: "차분한 음악과 함께 이번 주 요일별 목표 달성률 회고하기", completed: false },
+                    { id: "sun-4", text: "기숙사 복귀 통금 시간(자정) 맞추어 안전히 복귀하기", completed: false }
+                ]
+            }
+        };
+
+        let appData = {};
+        let currentDayKey = "월";
+        let isCompletedSectionExpanded = true;
+
+        // Firebase State Variables
+        let db = null;
+        let auth = null;
+        let isFirebaseEnabled = false;
+        let shareId = null;
+        let isSyncing = false;
+        let unsubscribeSync = null;
+        let currentUser = null;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'yonsei-se-checklist';
+
+        // Firebase Initialization with Guardrails
+        const firebaseConfig = {
+  apiKey: "AIzaSyCTggn7Hx2s6SYxVzA7BMNHDNIFKUwV0kY",
+  authDomain: "my-hj-1.firebaseapp.com",
+  projectId: "my-hj-1",
+  storageBucket: "my-hj-1.firebasestorage.app",
+  messagingSenderId: "609044491470",
+  appId: "1:609044491470:web:14e4b20f6f745e79ec349f"
+};
+
+        // Initialize App Main Routine
+        async function initApp() {
+            // Check if share ID exists in URL query parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            shareId = urlParams.get('shareId');
+
+            // 1. Setup Auth first if Firebase is available
+            if (isFirebaseEnabled) {
+                const initAuth = async () => {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    } catch (e) {
+                        console.error("Firebase Auth failed:", e);
+                    }
+                };
+                await initAuth();
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        if (shareId) {
+                            startRealtimeSync(shareId);
+                        } else {
+                            loadLocalData();
+                        }
+                    } else {
+                        loadLocalData();
+                    }
+                });
+            } else {
+                loadLocalData();
+            }
+        }
+
+        // Load local fallback data
+        function loadLocalData() {
+            const savedData = localStorage.getItem("yonsei_checklist_data");
+            if (savedData) {
+                try {
+                    appData = JSON.parse(savedData);
+                } catch(e) {
+                    appData = JSON.parse(JSON.stringify(defaultAppData));
+                }
+            } else {
+                appData = JSON.parse(JSON.stringify(defaultAppData));
+                saveLocalState();
+            }
+            isSyncing = false;
+            updateSyncUI();
+            refreshAllUI();
+        }
+
+        // Save State locally
+        function saveLocalState() {
+            localStorage.setItem("yonsei_checklist_data", JSON.stringify(appData));
+            generateBackupCode();
+        }
+
+        // Global Save dispatcher (handles both Cloud & Local storage)
+        async function dispatchSave() {
+            if (isSyncing && db && currentUser && shareId) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'checklists', shareId);
+                    await updateDoc(docRef, {
+                        appData: appData,
+                        lastUpdated: Date.now()
+                    });
+                } catch (e) {
+                    console.error("Error updating cloud database:", e);
+                }
+            } else {
+                saveLocalState();
+            }
+        }
+
+        // Start Realtime Listening from Firestore (RULE 3 Compliant)
+        function startRealtimeSync(id) {
+            if (!db || !currentUser) return;
+            
+            isSyncing = true;
+            shareId = id;
+            updateSyncUI();
+
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'checklists', id);
+            
+            // Unsubscribe existing sync if any
+            if (unsubscribeSync) {
+                unsubscribeSync();
+            }
+
+            unsubscribeSync = onSnapshot(docRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    appData = data.appData;
+                    refreshAllUI();
+                } else {
+                    triggerAlert("공유방 정보 없음", "이 공유방 주소는 만료되었거나 삭제되었습니다. 개인 로컬 저장 공간으로 전환합니다.", false);
+                    exitSharedRoom();
+                }
+            }, (error) => {
+                console.error("Realtime sync error:", error);
+                isSyncing = false;
+                updateSyncUI();
+            });
+        }
+
+        // Toggle Cloud Share - Create or destroy live rooms
+        async function toggleCloudShare() {
+            if (!isFirebaseEnabled) {
+                triggerAlert("기능 제한", "현재 클라우드 환경이 준비되지 않았습니다. 파일 다운로드 후 Netlify/GitHub에 배포하면 활성화됩니다.", false);
+                return;
+            }
+
+            if (isSyncing) {
+                // If already in a share room, ask to leave
+                triggerConfirm(
+                    "현재 실시간 공유방 연동을 종료하고, 다시 개인 오프라인 모드로 돌아가시겠습니까?",
+                    () => {
+                        exitSharedRoom();
+                    }
+                );
+            } else {
+                // Create a new Shared Room
+                try {
+                    const newShareId = crypto.randomUUID();
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'checklists', newShareId);
+                    
+                    // Push current appData to the cloud document
+                    await setDoc(docRef, {
+                        appData: appData,
+                        creatorId: currentUser.uid,
+                        createdAt: Date.now(),
+                        lastUpdated: Date.now()
+                    });
+
+                    // Update URL with query param seamlessly without reloading page
+                    const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + `?shareId=${newShareId}`;
+                    window.history.pushState({ path: newUrl }, '', newUrl);
+
+                    shareId = newShareId;
+                    startRealtimeSync(newShareId);
+                    triggerAlert("실시간 공유방 생성 완료!", "클라우드 공유방이 개설되었습니다. 이제 화면 맨 위와 아래에서 공유 링크를 복사해 다른 사람과 연동해 보세요! 💙", true);
+                } catch (e) {
+                    console.error("Failed to create shared room", e);
+                    triggerAlert("오류 발생", "공유방 생성 도중 문제가 발생했습니다. 일시적인 무선인터넷 환경을 확인해 보세요.", false);
+                }
+            }
+        }
+
+        // Leave shared room and clean URL
+        function exitSharedRoom() {
+            if (unsubscribeSync) {
+                unsubscribeSync();
+                unsubscribeSync = null;
+            }
+            shareId = null;
+            isSyncing = false;
+
+            // Remove query param
+            const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+            window.history.pushState({ path: cleanUrl }, '', cleanUrl);
+
+            loadLocalData();
+            triggerAlert("연동 종료", "실시간 연동을 끝마쳤습니다. 현재 데이터는 로컬 저장소로 안전하게 복사되었습니다.", true);
+        }
+
+        // Dynamic Status Banner Updates
+        function updateSyncUI() {
+            const banner = document.getElementById("kakaotalk-banner");
+            const textEl = document.getElementById("cloud-status-text");
+            const btnEl = document.getElementById("cloud-action-btn");
+            const dotEl = document.getElementById("sync-dot");
+            const pingEl = document.getElementById("sync-ping-indicator");
+            const badgeEl = document.getElementById("header-sync-badge");
+
+            if (isSyncing && shareId) {
+                banner.className = "bg-green-100 border-b border-green-200 px-4 py-2.5 text-xs text-green-950 flex justify-between items-center gap-2";
+                textEl.innerHTML = `<strong>실시간 동기화 중:</strong> 다른 사용자와 공동 편집 상태입니다! 방 ID: <span class="font-mono bg-green-200 px-1 rounded font-bold">${shareId.substring(0, 8)}...</span>`;
+                btnEl.className = "bg-red-600 hover:bg-red-700 text-white font-bold px-2.5 py-1 rounded-md text-[10px] transition flex items-center gap-1";
+                btnEl.innerHTML = `<i data-lucide="log-out" class="w-3 h-3"></i><span>공유방 연결 종료</span>`;
+                dotEl.className = "relative inline-flex rounded-full h-2 w-2 bg-green-600";
+                pingEl.querySelector('span').className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75";
+                badgeEl.innerText = "실시간 동기화방 연동됨";
+                badgeEl.className = "bg-green-400/20 text-green-200 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-green-400/20";
+            } else {
+                banner.className = "bg-blue-50 border-b border-blue-100 px-4 py-2.5 text-xs text-blue-950 flex justify-between items-center gap-2";
+                textEl.innerHTML = `<strong>로컬 저장소 모드:</strong> 작성한 내용이 민우님 폰에만 저장됩니다. 오른쪽 버튼을 눌러 실시간 공유 링크를 만들어보세요!`;
+                btnEl.className = "bg-yonsei hover:bg-yonsei-light text-white font-bold px-2.5 py-1 rounded-md text-[10px] transition flex items-center gap-1";
+                btnEl.innerHTML = `<i data-lucide="cloud-lightning" class="w-3 h-3"></i><span>실시간 공유방 만들기</span>`;
+                dotEl.className = "relative inline-flex rounded-full h-2 w-2 bg-slate-500";
+                pingEl.querySelector('span').className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75";
+                badgeEl.innerText = "로컬 저장";
+                badgeEl.className = "bg-slate-500/20 text-slate-300 text-[10px] font-medium px-2 py-0.5 rounded-full border border-slate-400/20";
+            }
+            lucide.createIcons();
+        }
+
+        // Render Helpers
+        function refreshAllUI() {
+            renderDayTabs();
+            renderChecklist();
+            renderWeeklyOverview();
+            updateOverallProgress();
+            generateBackupCode();
+        }
+
+        // Custom Confirm Dialogue UI trigger
+        function triggerConfirm(message, onConfirm) {
+            const modal = document.getElementById("custom-confirm-modal");
+            document.getElementById("confirm-message").innerText = message;
+            modal.classList.remove("hidden");
+
+            const actionBtn = document.getElementById("confirm-action-btn");
+            const newActionBtn = actionBtn.cloneNode(true);
+            actionBtn.parentNode.replaceChild(newActionBtn, actionBtn);
+
+            newActionBtn.addEventListener("click", () => {
+                closeConfirmModal();
+                onConfirm();
+            });
+        }
+
+        function closeConfirmModal() {
+            document.getElementById("custom-confirm-modal").classList.add("hidden");
+        }
+
+        // Custom Alert Dialogue UI trigger
+        function triggerAlert(title, message, isSuccess = true) {
+            const modal = document.getElementById("custom-alert-modal");
+            document.getElementById("alert-title").innerText = title;
+            document.getElementById("alert-message").innerText = message;
+            
+            const iconWrapper = document.getElementById("alert-icon-wrapper");
+            const alertIcon = document.getElementById("alert-icon");
+            
+            if (isSuccess) {
+                iconWrapper.className = "w-12 h-12 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3";
+                alertIcon.setAttribute("data-lucide", "check-circle-2");
+            } else {
+                iconWrapper.className = "w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3";
+                alertIcon.setAttribute("data-lucide", "x-circle");
+            }
+            
+            modal.classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeAlertModal() {
+            document.getElementById("custom-alert-modal").classList.add("hidden");
+        }
+
+        // Revert to original settings
+        function triggerResetWithModal() {
+            triggerConfirm(
+                "모든 체크리스트 데이터를 연세대 시반공 추천 루틴으로 초기화하시겠습니까?\n직접 커스텀해 넣은 내용들은 모두 완전히 삭제됩니다.",
+                async () => {
+                    appData = JSON.parse(JSON.stringify(defaultAppData));
+                    await dispatchSave();
+                    refreshAllUI();
+                    triggerAlert("성공", "체크리스트가 초기 새내기 권장 루틴으로 리셋 완료되었습니다.", true);
+                }
+            );
+        }
+
+        // Day Navigation rendering
+        function renderDayTabs() {
+            const container = document.getElementById("day-tabs-container");
+            container.innerHTML = "";
+            const days = ["월", "화", "수", "목", "금", "토", "일"];
+
+            days.forEach(day => {
+                const dayObj = appData[day];
+                const isActive = day === currentDayKey;
+                
+                const total = dayObj.tasks.length;
+                const completed = dayObj.tasks.filter(t => t.completed).length;
+                const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                const tab = document.createElement("button");
+                tab.className = `flex flex-col lg:flex-row items-center justify-between p-3 lg:px-4 lg:py-3.5 rounded-xl transition shrink-0 min-w-[64px] lg:min-w-0 ${
+                    isActive 
+                        ? 'bg-yonsei text-white shadow-md font-bold active-tab-glow' 
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-100'
+                }`;
+                tab.onclick = () => switchDay(day);
+
+                tab.innerHTML = `
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-0.5 lg:gap-3">
+                        <span class="text-base lg:text-lg font-bold">${day}</span>
+                        <span class="hidden lg:inline text-xs ${isActive ? 'text-blue-100' : 'text-slate-400'}">${dayObj.badge}</span>
+                    </div>
+                    <div class="mt-1 lg:mt-0 text-[10px] lg:text-xs font-semibold px-1.5 py-0.5 rounded-md ${
+                        isActive 
+                            ? 'bg-white/20 text-white' 
+                            : pct === 100 ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'
+                    }">
+                        ${pct}%
+                    </div>
+                `;
+                container.appendChild(tab);
+            });
+        }
+
+        function switchDay(dayKey) {
+            currentDayKey = dayKey;
+            renderDayTabs();
+            renderChecklist();
+        }
+
+        // Render checklist contents
+        function renderChecklist() {
+            const dayObj = appData[currentDayKey];
+            
+            document.getElementById("current-day-title").innerText = `${dayObj.name} 체크리스트`;
+            document.getElementById("current-day-badge").innerText = dayObj.badge;
+            document.getElementById("current-day-desc").innerText = dayObj.desc;
+
+            const activeList = document.getElementById("todo-items-list");
+            const completedList = document.getElementById("completed-items-list");
+            
+            activeList.innerHTML = "";
+            completedList.innerHTML = "";
+
+            const activeTasks = dayObj.tasks.filter(t => !t.completed);
+            const completedTasks = dayObj.tasks.filter(t => t.completed);
+
+            const totalCount = dayObj.tasks.length;
+            const completedCount = completedTasks.length;
+            const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+            
+            document.getElementById("day-progress-percentage").innerText = `${progressPct}%`;
+            
+            const completedSection = document.getElementById("completed-section");
+            if (completedCount > 0) {
+                completedSection.classList.remove("hidden");
+                document.getElementById("completed-count").innerText = completedCount;
+            } else {
+                completedSection.classList.add("hidden");
+            }
+
+            if (activeTasks.length === 0 && completedCount === 0) {
+                activeList.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <i data-lucide="clipboard-list" class="w-10 h-10 mx-auto opacity-40 mb-2"></i>
+                        <p class="text-sm">등록된 할 일이 없습니다.</p>
+                        <p class="text-xs">아래에서 새로운 할 일을 직접 추가해 보세요!</p>
+                    </div>
+                `;
+            } else if (activeTasks.length === 0 && completedCount > 0) {
+                activeList.innerHTML = `
+                    <div class="text-center py-6 text-green-600 bg-green-50 border border-green-100 rounded-2xl px-4">
+                        <i data-lucide="sparkles" class="w-8 h-8 mx-auto text-green-500 mb-1.5 animate-bounce"></i>
+                        <p class="text-sm font-bold">오늘 하루 모든 과제와 일정을 완료했습니다!</p>
+                        <p class="text-[11px] text-green-700 mt-0.5">민우 학우님, 아주 최고급 반도체급 보람을 채우셨네요!</p>
+                    </div>
+                `;
+            } else {
+                activeTasks.forEach(task => {
+                    const itemEl = createTodoRow(task, false);
+                    activeList.appendChild(itemEl);
+                });
+            }
+
+            completedTasks.forEach(task => {
+                const itemEl = createTodoRow(task, true);
+                completedList.appendChild(itemEl);
+            });
+
+            const compContainer = document.getElementById("completed-items-list");
+            const toggleIcon = document.getElementById("toggle-icon");
+            if (isCompletedSectionExpanded) {
+                compContainer.classList.remove("hidden");
+                toggleIcon.classList.remove("-rotate-90");
+            } else {
+                compContainer.classList.add("hidden");
+                toggleIcon.classList.add("-rotate-90");
+            }
+
+            lucide.createIcons();
+        }
+
+        function createTodoRow(task, isCompleted) {
+            const div = document.createElement("div");
+            div.className = `group flex items-center justify-between p-3.5 rounded-xl border transition ${
+                isCompleted 
+                    ? 'bg-slate-50 border-slate-200 text-slate-400 line-through' 
+                    : 'bg-white border-slate-100 hover:border-slate-200 hover:shadow-xs text-slate-700'
+            }`;
+
+            div.innerHTML = `
+                <div class="flex items-center gap-3 flex-grow cursor-pointer" id="task-trigger-${task.id}">
+                    <div class="flex items-center justify-center w-5 h-5 rounded-md border shrink-0 transition ${
+                        isCompleted 
+                            ? 'bg-green-500 border-green-500 text-white' 
+                            : 'border-slate-300 group-hover:border-yonsei bg-white text-transparent'
+                    }">
+                        <i data-lucide="check" class="w-3.5 h-3.5 ${isCompleted ? 'block' : 'hidden'}"></i>
+                    </div>
+                    <span class="text-xs md:text-sm font-medium pr-2 leading-relaxed break-all text-left">${task.text}</span>
+                </div>
+                <button id="task-delete-${task.id}" class="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-slate-100 transition lg:opacity-0 group-hover:opacity-100 focus:opacity-100 shrink-0">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            `;
+
+            // Inline script alternative event bindings since using type="module"
+            div.querySelector(`#task-trigger-${task.id}`).addEventListener("click", () => toggleTaskStatus(task.id));
+            div.querySelector(`#task-delete-${task.id}`).addEventListener("click", () => deleteTask(task.id));
+
+            return div;
+        }
+
+        async function toggleTaskStatus(taskId) {
+            let currentDayTasks = appData[currentDayKey].tasks;
+            const taskIndex = currentDayTasks.findIndex(t => t.id === taskId);
+            
+            if (taskIndex !== -1) {
+                const wasCompleted = currentDayTasks[taskIndex].completed;
+                currentDayTasks[taskIndex].completed = !wasCompleted;
+
+                await dispatchSave();
+                refreshAllUI();
+
+                if (!wasCompleted) {
+                    const remainingActive = currentDayTasks.filter(t => !t.completed).length;
+                    if (remainingActive === 0 && currentDayTasks.length > 0) {
+                        showCongratulationModal();
+                    }
+                }
+            }
+        }
+
+        async function deleteTask(taskId) {
+            let currentDayTasks = appData[currentDayKey].tasks;
+            appData[currentDayKey].tasks = currentDayTasks.filter(t => t.id !== taskId);
+            
+            await dispatchSave();
+            refreshAllUI();
+        }
+
+        // Add New Custom Item Action
+        document.getElementById("add-task-form").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const input = document.getElementById("new-task-input");
+            const text = input.value.trim();
+            if (!text) return;
+
+            const newTask = {
+                id: `custom-${Date.now()}`,
+                text: text,
+                completed: false
+            };
+
+            appData[currentDayKey].tasks.push(newTask);
+            input.value = "";
+
+            await dispatchSave();
+            refreshAllUI();
+        });
+
+        // Toggle Expand/Collapse Completed Separator
+        document.getElementById("toggle-completed-btn").addEventListener("click", function() {
+            isCompletedSectionExpanded = !isCompletedSectionExpanded;
+            renderChecklist();
+        });
+
+        // Render Weekly Status Bar charts
+        function renderWeeklyOverview() {
+            const container = document.getElementById("weekly-overview-list");
+            container.innerHTML = "";
+            const days = ["월", "화", "수", "목", "금", "토", "일"];
+
+            days.forEach(day => {
+                const dayObj = appData[day];
+                const total = dayObj.tasks.length;
+                const completed = dayObj.tasks.filter(t => t.completed).length;
+                const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                const row = document.createElement("div");
+                row.className = "space-y-1";
+                row.innerHTML = `
+                    <div class="flex justify-between text-[11px] md:text-xs">
+                        <span class="font-bold text-slate-700">${dayObj.name} <span class="font-normal text-slate-400 text-[10px]">(${dayObj.badge})</span></span>
+                        <span class="text-slate-500 font-bold">${pct}% (${completed}/${total})</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div class="h-1.5 rounded-full transition-all duration-500 ${
+                            pct === 100 ? 'bg-green-500' : pct > 50 ? 'bg-yonsei-light' : 'bg-blue-300'
+                        }" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Update Overall Total Progress state
+        function updateOverallProgress() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+
+            Object.keys(appData).forEach(day => {
+                const tasks = appData[day].tasks;
+                totalTasks += tasks.length;
+                completedTasks += tasks.filter(t => t.completed).length;
+            });
+
+            const totalPct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            
+            document.getElementById("total-progress-text").innerText = `${totalPct}% (${completedTasks}/${totalTasks}개)`;
+            document.getElementById("total-progress-bar").style.width = `${totalPct}%`;
+        }
+
+        // Bulletproof Copy clipboard helper
+        function secureCopyToClipboard(textToCopy, successCallback) {
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = textToCopy;
+            tempTextArea.style.top = "0";
+            tempTextArea.style.left = "0";
+            tempTextArea.style.position = "fixed";
+            document.body.appendChild(tempTextArea);
+            tempTextArea.focus();
+            tempTextArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful && successCallback) {
+                    successCallback();
+                } else if (!successful) {
+                    triggerAlert("오류", "클립보드 복사에 실패했습니다.", false);
+                }
+            } catch (err) {
+                triggerAlert("오류", "복사하는 과정에서 예외가 발생했습니다.", false);
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Construct Shareable Summary Text & Clipboard Copy
+        function copyTodaySummary() {
+            const dayObj = appData[currentDayKey];
+            const total = dayObj.tasks.length;
+            const completedList = dayObj.tasks.filter(t => t.completed);
+            const activeList = dayObj.tasks.filter(t => !t.completed);
+            const pct = total > 0 ? Math.round((completedList.length / total) * 100) : 0;
+
+            let shareText = `💙 연세대 김민우 학우의 [${dayObj.name} 체크리스트 요약] 💙\n`;
+            shareText += `전공: 시스템반도체공학과 (1학년)\n`;
+            shareText += `오늘의 테마: ${dayObj.badge}\n`;
+            shareText += `오늘의 목표 완성도: [ ${pct}% ] (${completedList.length}/${total} 완료)\n`;
+            if (isSyncing && shareId) {
+                shareText += `🔗 실시간 연동 주소: ${window.location.href}\n`;
+            }
+            shareText += `\n✅ 완료한 일정:\n`;
+            if (completedList.length > 0) {
+                completedList.forEach((t, i) => { shareText += `  ${i+1}. ${t.text}\n`; });
+            } else {
+                shareText += `  아직 완료된 일정이 없습니다.\n`;
+            }
+
+            if (activeList.length > 0) {
+                shareText += `\n⏳ 남은 해야 할 일:\n`;
+                activeList.forEach((t, i) => { shareText += `  • ${t.text}\n`; });
+            }
+
+            secureCopyToClipboard(shareText, () => {
+                triggerAlert("카톡 공유 텍스트 준비 완료", "오늘의 진행 요약 메시지가 클립보드에 복사되었습니다! 카톡 대화창에 '붙여넣기' 하시면 즉시 공유됩니다. 📲", true);
+            });
+        }
+
+        // Generate Backup Base64 Code
+        function generateBackupCode() {
+            try {
+                const code = btoa(encodeURIComponent(JSON.stringify(appData)));
+                document.getElementById("export-code-input").value = code;
+            } catch (e) {
+                console.error("Backup code construction failed", e);
+            }
+        }
+
+        function copyBackupCode() {
+            const codeInput = document.getElementById("export-code-input");
+            secureCopyToClipboard(codeInput.value, () => {
+                triggerAlert("코드 복사 성공", "민우님의 고유 복구코드가 클립보드에 보존되었습니다.", true);
+            });
+        }
+
+        async function importBackupCode() {
+            const codeInput = document.getElementById("import-code-input");
+            const rawCode = codeInput.value.trim();
+            if (!rawCode) {
+                triggerAlert("입력란 공백", "복구하고 싶은 코드를 먼저 입력창에 붙여넣어 주세요.", false);
+                return;
+            }
+
+            try {
+                const decodedData = JSON.parse(decodeURIComponent(atob(rawCode)));
+                if (decodedData["월"] && decodedData["화"] && decodedData["일"]) {
+                    appData = decodedData;
+                    await dispatchSave();
+                    refreshAllUI();
+                    codeInput.value = "";
+                    closeBackupModal();
+                    triggerAlert("완벽 복원", "이전 체크리스트와 진행 현황이 안전하게 복구되었습니다!", true);
+                } else {
+                    triggerAlert("오류", "적합하지 않은 형태의 복구 코드입니다. 코드를 다시 확인해 보세요.", false);
+                }
+            } catch (err) {
+                triggerAlert("오류", "복구 코드를 불러오지 못했습니다. 기기 복사 상태가 올바른지 확인해 주세요.", false);
+            }
+        }
+
+        // Modals Toggle Actions Exposure
+        function openBackupModal() {
+            generateBackupCode();
+            document.getElementById("backup-modal").classList.remove("hidden");
+        }
+
+        function closeBackupModal() {
+            document.getElementById("backup-modal").classList.add("hidden");
+        }
+
+        function showCongratulationModal() {
+            const modal = document.getElementById("congratulations-modal");
+            const content = document.getElementById("modal-content");
+            modal.classList.remove("hidden");
+            setTimeout(() => {
+                modal.classList.remove("opacity-0");
+                content.classList.remove("scale-95");
+            }, 10);
+        }
+
+        function closeCongratulationModal() {
+            const modal = document.getElementById("congratulations-modal");
+            const content = document.getElementById("modal-content");
+            modal.classList.add("opacity-0");
+            content.classList.add("scale-95");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+            }, 300);
+        }
+
+        // Register Global Scope Functions to allow inline button clicks
+        window.switchDay = switchDay;
+        window.toggleCloudShare = toggleCloudShare;
+        window.copyTodaySummary = copyTodaySummary;
+        window.openBackupModal = openBackupModal;
+        window.closeBackupModal = closeBackupModal;
+        window.copyBackupCode = copyBackupCode;
+        window.importBackupCode = importBackupCode;
+        window.triggerResetWithModal = triggerResetWithModal;
+        window.closeConfirmModal = closeConfirmModal;
+        window.closeAlertModal = closeAlertModal;
+        window.closeCongratulationModal = closeCongratulationModal;
+
+        // Run On Load
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>
